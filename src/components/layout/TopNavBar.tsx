@@ -10,7 +10,8 @@ import {
   Activity, Cpu, Gauge, FolderOpen, ChevronRight,
   Wrench, ClipboardList, Layers3, FlaskConical, TrendingUp,
   History, Route, Upload, Cloud, Brain, Workflow, ShieldCheck,
-  LayoutGrid, ChartBar, Share2, Library, Package, Combine
+  LayoutGrid, ChartBar, Share2, Library, Package, Combine,
+  Landmark, Calculator, Wallet, Boxes
 } from "lucide-react";
 
 // ============================================================
@@ -203,6 +204,75 @@ const TOP_MENUS = [
         icon: Database,
         href: "/service/datasets",
         badge: null,
+      },
+    ],
+  },
+  // ── 数据资产中心 ──────────────────────────────
+  {
+    key: "asset-center",
+    label: "数据资产中心",
+    icon: Landmark,
+    href: "/asset-center",
+    color: "#0891b2",
+    desc: "数据资源中心 · 计算分配规则 · 运营分析 · 数据资产账户 · 数据资产管理",
+    subItems: [
+      {
+        label: "资产中心总览",
+        desc: "数据资产中心功能门户",
+        icon: Landmark,
+        href: "/asset-center",
+        badge: null,
+      },
+      {
+        label: "数据资源中心",
+        desc: "公共数据资产 · 我的数据资产 · 资产目录管理 · 数据资源挂接 · 数据资产审批",
+        icon: Database,
+        children: [
+          { label: "公共数据资产", href: "/asset-center/public-assets", badge: null },
+          { label: "我的数据资产", href: "/asset-center/my-assets", badge: null },
+          { label: "资产目录管理", href: "/asset-center/catalog", badge: null },
+          { label: "数据资源挂接", href: "/asset-center/mounting", badge: null },
+          { label: "数据资产审批", href: "/asset-center/approval", badge: null },
+        ],
+      },
+      {
+        label: "计算分配规则",
+        desc: "规则配置 · 场景配置",
+        icon: Calculator,
+        children: [
+          { label: "规则配置", href: "/asset-center/allocation-rules", badge: null },
+          { label: "场景配置", href: "/asset-center/scenarios", badge: null },
+        ],
+      },
+      {
+        label: "数据资产运营分析",
+        desc: "运营分析 · 数据排行运营分析 · 我的需求 · 需求审批",
+        icon: ChartBar,
+        children: [
+          { label: "运营分析", href: "/asset-center/operations", badge: null },
+          { label: "数据排行运营分析", href: "/asset-center/ranking", badge: null },
+          { label: "我的需求", href: "/asset-center/demands", badge: null },
+          { label: "需求审批", href: "/asset-center/demand-approval", badge: null },
+        ],
+      },
+      {
+        label: "数据资产账户",
+        desc: "公共数据账户 · 我的资产账户 · 资产目录查询 · 资产目录展示和统计",
+        icon: Wallet,
+        children: [
+          { label: "公共数据账户", href: "/asset-center/public-accounts", badge: null },
+          { label: "我的资产账户", href: "/asset-center/my-account", badge: null },
+          { label: "资产目录查询", href: "/asset-center/catalog-search", badge: null },
+          { label: "资产目录展示和统计", href: "/asset-center/catalog-stats", badge: null },
+        ],
+      },
+      {
+        label: "数据资产管理",
+        desc: "查看详情 · 修改资产 · 修改标签 · 删除资产 · 批量操作",
+        icon: Boxes,
+        children: [
+          { label: "数据资产管理", href: "/asset-center/assets", badge: null },
+        ],
       },
     ],
   },
@@ -439,6 +509,7 @@ export function TopNavBar() {
       return "model-production";
     if (pathname.startsWith("/data-publish") || pathname.startsWith("/service") || pathname === "/service-center")
       return "publish-center";
+    if (pathname.startsWith("/asset-center")) return "asset-center";
     if (pathname.startsWith("/compute-center")) return "compute-center";
     if (pathname.startsWith("/ops-center")) return "ops-center";
     if (pathname.startsWith("/system-center")) return "system-center";
@@ -697,6 +768,7 @@ function menuColor(key: string | null) {
     "data-production": "#8b5cf6",
     "model-production": "#f59e0b",
     "publish-center": "#10b981",
+    "asset-center": "#0891b2",
   };
   return key ? (map[key] || "#3b82f6") : "#3b82f6";
 }
@@ -751,6 +823,7 @@ export function Sidebar() {
       return "model-production";
     if (pathname.startsWith("/data-publish") || pathname.startsWith("/service") || pathname === "/service-center")
       return "publish-center";
+    if (pathname.startsWith("/asset-center")) return "asset-center";
     return null;
   })();
 
@@ -953,6 +1026,7 @@ export function TopBar({ title, subtitle }: { title: string; subtitle?: string }
       return "model-production";
     if (pathname.startsWith("/data-publish") || pathname.startsWith("/service") || pathname === "/service-center")
       return "publish-center";
+    if (pathname.startsWith("/asset-center")) return "asset-center";
     return null;
   })();
 
