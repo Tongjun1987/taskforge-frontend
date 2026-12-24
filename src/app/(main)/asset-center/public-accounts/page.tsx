@@ -6,7 +6,7 @@ import {
   CircleCheck, Clock, Scale, HandCoins, Banknote, Layers,
 } from "lucide-react";
 import { C, Panel, Metric, Table, Tag, Btn, IconBtn, BarList } from "@/components/production/ui";
-import { PageHead, Sel, SearchBox, Empty, InfoGrid, MiniStat } from "@/components/asset-center/common";
+import { PageHead, Sel, SearchBox, Empty, InfoGrid, MiniStat, Modal } from "@/components/asset-center/common";
 import {
   PUBLIC_ACCOUNTS, ALLOC_RULES, ACCOUNT_KIND_TONE, assetOf, accountChain,
   TYPE_TONE, money, type AccountItem,
@@ -137,6 +137,7 @@ function AccountDetail({ acc, onBack }: { acc: AccountItem; onBack: () => void }
 
   const kindColor = ACCOUNT_KIND_TONE[acc.kind];
   const topStep = chain.gross || 0;
+  const [chainPeriod, setChainPeriod] = useState<(typeof payout)[number] | null>(null);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: C.bg }}>
@@ -174,6 +175,7 @@ function AccountDetail({ acc, onBack }: { acc: AccountItem; onBack: () => void }
               { label: "状态", value: <Tag tone={STATUS_TONE[acc.status]}>{acc.status}</Tag> },
               { label: "适用分配规则", value: `${chain.rule.name}（${chain.rule.id}）` },
               { label: "规则比例（供 / 平 / 运）", value: `${chain.rule.ownerShare}% / ${chain.rule.platformShare}% / ${chain.rule.operatorShare}%` },
+              { label: "积分转换比例", value: `1 元 = ${chain.rule.pointsPerYuan} 积分` },
               { label: "开户时间", value: acc.createdAt },
               { label: "资产贡献度", value: `${acc.contribution}%` },
             ]}
@@ -228,10 +230,10 @@ function AccountDetail({ acc, onBack }: { acc: AccountItem; onBack: () => void }
           </Panel>
         </div>
 
-        <Panel title="收益分配" desc={`按「${chain.rule.name}」比例拆分，单位：万元`} style={{ marginTop: 12 }} bodyStyle={{ padding: 0 }}>
+        <Panel title="收益分配记录" desc={`按「${chain.rule.name}」比例拆分，单位：万元；点击「链路详情」查看该笔收益的完整分配链路`} style={{ marginTop: 12 }} bodyStyle={{ padding: 0 }}>
           <Table
-            head={["结算周期", "成交额", `供方 ${chain.rule.ownerShare}%`, `平台 ${chain.rule.platformShare}%`, `运营方 ${chain.rule.operatorShare}%`, "结算状态"]}
-            widths={["16%", "16%", "17%", "17%", "17%", "17%"]}
+            head={["结算周期", "成交额", `供方 ${chain.rule.ownerShare}%`, `平台 ${chain.rule.platformShare}%`, `运营方 ${chain.rule.operatorShare}%`, "结算状态", "操作"]}
+            widths={["13%", "14%", "15%", "14%", "14%", "13%", "17%"]}
             rowKey={(i) => payout[i].period}
             rows={payout.map((p) => [
               <span key="p" style={{ fontSize: 12.5, fontWeight: 600 }}>{p.period}</span>,
@@ -240,6 +242,7 @@ function AccountDetail({ acc, onBack }: { acc: AccountItem; onBack: () => void }
               <span key="pl" style={{ fontSize: 12.5, color: C.primary }}>¥{money(p.platform)}</span>,
               <span key="op" style={{ fontSize: 12.5, color: C.warn }}>¥{money(p.operator)}</span>,
               <Tag key="s" tone={p.status === "已结算" ? C.success : C.warn}>{p.status}</Tag>,
+              <Btn key="a" size="sm" icon={<ArrowRight size={13} />} onClick={() => setChainPeriod(p)}>链路详情</Btn>,
             ])}
           />
         </Panel>
@@ -290,6 +293,59 @@ function AccountDetail({ acc, onBack }: { acc: AccountItem; onBack: () => void }
 
         <div style={{ height: 8 }} />
       </div>
+
+      <Modal
+        open={!!chainPeriod}
+        onClose={() => setChainPeriod(null)}
+        title={chainPeriod ? `收益分配链路详情 · ${chainPeriod.period}` : "收益分配链路详情"}
+        desc={chainPeriod ? `${acc.name}（${acc.id}） · ${chain.rule.name} · ${chainPeriod.status}` : ""}
+        width={720}
+        footer={<Btn size="sm" tone="primary" onClick={() => setChainPeriod(null)}>关闭</Btn>}
+      >
+        {chainPeriod && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ display: "flex", alignItems: "stretch", gap: 0, overflowX: "auto" }}>
+              {[
+                { title: "调用方付费归集", amount: `¥${money(chainPeriod.deal)} 万`, desc: "按调用量与产品定价汇总当期付费" },
+                { title: "计量对账", amount: "调用日志核对", desc: "平台计费引擎生成结算单" },
+                { title: "按规则分配", amount: `${chain.rule.ownerShare}/${chain.rule.platformShare}/${chain.rule.operatorShare}`, desc: chain.rule.name },
+                { title: "账户入账", amount: `¥${money(chainPeriod.owner)} 万`, desc: `${acc.name} · ${chainPeriod.status}` },
+              ].map((st, i) => (
+                <div key={st.title} style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 140 }}>
+                  <div style={{ flex: 1, border: `1px solid ${i === 3 ? "#99f6e4" : C.border}`, background: i === 3 ? "#f0fdfa" : "#fff", borderRadius: 8, padding: "10px 10px" }}>
+                    <div style={{ fontSize: 11, color: C.faint }}>STEP {i + 1}</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: C.text, marginTop: 3 }}>{st.title}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: i === 3 ? C.success : C.text, marginTop: 6 }}>{st.amount}</div>
+                    <div style={{ fontSize: 10.5, color: C.faint, marginTop: 4, lineHeight: 1.5 }}>{st.desc}</div>
+                  </div>
+                  {i < 3 && <span style={{ width: 18, display: "flex", alignItems: "center", justifyContent: "center", color: C.faint, flexShrink: 0 }}><ArrowRight size={13} /></span>}
+                </div>
+              ))}
+            </div>
+            <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, overflow: "hidden" }}>
+              <Table
+                head={["分配对象", "分配比例", "分配金额（万元）", "入账状态"]}
+                widths={["30%", "20%", "28%", "22%"]}
+                rowKey={(i) => String(i)}
+                rows={[
+                  { party: `${acc.org}（数据供方）`, share: `${chain.rule.ownerShare}%`, amount: chainPeriod.owner },
+                  { party: "平台运营方", share: `${chain.rule.platformShare}%`, amount: chainPeriod.platform },
+                  { party: "授权运营方", share: `${chain.rule.operatorShare}%`, amount: chainPeriod.operator },
+                ].map((r) => [
+                  <span key="p" style={{ fontSize: 12, color: C.text }}>{r.party}</span>,
+                  <span key="s" style={{ fontSize: 12, fontWeight: 600, color: C.primary }}>{r.share}</span>,
+                  <span key="a" style={{ fontSize: 12.5, fontWeight: 600 }}>¥{money(r.amount)}</span>,
+                  <Tag key="st" tone={chainPeriod.status === "已结算" ? C.success : C.warn}>{chainPeriod.status === "已结算" ? "已入账" : chainPeriod.status}</Tag>,
+                ])}
+              />
+            </div>
+            <div style={{ fontSize: 11.5, color: C.sub, lineHeight: 1.85, padding: "8px 12px", background: C.bg, borderRadius: 7 }}>
+              追溯说明：该笔分配自调用方付费 ¥{money(chainPeriod.deal)} 万起，经计量对账后按「{chain.rule.name}」拆分（供方 {chain.rule.ownerShare}% / 平台 {chain.rule.platformShare}% / 运营方 {chain.rule.operatorShare}%），
+              供方分成 ¥{money(chainPeriod.owner)} 万入账至「{acc.name}」，资产贡献度与积分折算（1 元 = {chain.rule.pointsPerYuan} 积分）同步记录。
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

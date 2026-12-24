@@ -35,6 +35,7 @@ export default function AllocationRulesPage() {
   const [fOwner, setFOwner] = useState(60);
   const [fPlatform, setFPlatform] = useState(25);
   const [fOperator, setFOperator] = useState(15);
+  const [fPoints, setFPoints] = useState(100);
   const [fSettle, setFSettle] = useState<AllocRule["settleCycle"]>("月结");
   const [fDate, setFDate] = useState(today());
   const [fDesc, setFDesc] = useState("");
@@ -56,7 +57,7 @@ export default function AllocationRulesPage() {
   const openAdd = () => {
     setEditing(null);
     setFName(""); setFScene(ALLOC_SCENES[0]); setFModel("按收益比例分配");
-    setFOwner(60); setFPlatform(25); setFOperator(15); setFSettle("月结");
+    setFOwner(60); setFPlatform(25); setFOperator(15); setFPoints(100); setFSettle("月结");
     setFDate(today()); setFDesc("");
     setFormOpen(true);
   };
@@ -65,6 +66,7 @@ export default function AllocationRulesPage() {
     setEditing(r);
     setFName(r.name); setFScene(r.scene); setFModel(r.model);
     setFOwner(r.ownerShare); setFPlatform(r.platformShare); setFOperator(r.operatorShare);
+    setFPoints(r.pointsPerYuan);
     setFSettle(r.settleCycle); setFDate(r.effectiveAt); setFDesc(r.desc);
     setFormOpen(true);
   };
@@ -75,21 +77,22 @@ export default function AllocationRulesPage() {
     if (!fName.trim()) return toast.error("请填写规则名称");
     if (!fDate) return toast.error("请选择生效日期");
     if (sum !== 100) return toast.error(`供方 / 平台 / 运营方分成比例合计需等于 100%，当前为 ${sum}%`);
+    if (!fPoints || Number(fPoints) <= 0) return toast.error("请填写大于 0 的积分转换比例（积分 / 元）");
     if (editing) {
       setRules((prev) =>
         prev.map((r) =>
           r.id === editing.id
-            ? { ...r, name: fName.trim(), scene: fScene, model: fModel, ownerShare: Number(fOwner), platformShare: Number(fPlatform), operatorShare: Number(fOperator), settleCycle: fSettle, effectiveAt: fDate, desc: fDesc.trim(), updatedAt: today(), updatedBy: "admin" }
+            ? { ...r, name: fName.trim(), scene: fScene, model: fModel, ownerShare: Number(fOwner), platformShare: Number(fPlatform), operatorShare: Number(fOperator), pointsPerYuan: Number(fPoints), settleCycle: fSettle, effectiveAt: fDate, desc: fDesc.trim(), updatedAt: today(), updatedBy: "admin" }
             : r
         )
       );
-      toast.success(`规则「${fName.trim()}」已更新`);
+      toast.success(`规则「${fName.trim()}」已更新，新比例将在后续交易生效`);
     } else {
       const no = rules.length + 1;
       const nr: AllocRule = {
         id: `RL-2026-${String(no).padStart(2, "0")}`,
         name: fName.trim(), scene: fScene, model: fModel,
-        ownerShare: Number(fOwner), platformShare: Number(fPlatform), operatorShare: Number(fOperator),
+        ownerShare: Number(fOwner), platformShare: Number(fPlatform), operatorShare: Number(fOperator), pointsPerYuan: Number(fPoints),
         settleCycle: fSettle, effectiveAt: fDate, status: "生效中", updatedAt: today(), updatedBy: "admin", desc: fDesc.trim() || "—",
       };
       setRules((prev) => [nr, ...prev]);
@@ -140,6 +143,11 @@ export default function AllocationRulesPage() {
           <Metric icon={<Bar pct={0} />} label="供方平均分成" value={`${avgOwner}%`} unit="" tone={C.primary} hint="生效中规则供方比例均值" />
         </div>
 
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, padding: "8px 12px", background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 8, fontSize: 11.5, color: C.sub, lineHeight: 1.7 }}>
+          <span style={{ fontWeight: 600, color: "#0f766e" }}>积分转换规则</span>
+          <span>默认按 <strong style={{ color: C.text }}>1 元收益 = 100 积分</strong> 折算平台积分，可在每条规则中单独配置积分比例；规则编辑仅对后续交易生效，作废不影响历史结算数据。</span>
+        </div>
+
         <div
           style={{
             display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
@@ -155,13 +163,13 @@ export default function AllocationRulesPage() {
           <Btn size="sm" icon={<RotateCcw size={13} />} onClick={reset}>重置</Btn>
         </div>
 
-        <Panel title="收益分配规则" desc="规则定义收益在数据供方、平台与运营方之间的分配比例与结算周期" style={{ marginTop: 12 }} bodyStyle={{ padding: 0 }}>
+        <Panel title="收益分配规则" desc="规则定义收益在数据供方、平台与运营方之间的分配比例、积分转换比例与结算周期" style={{ marginTop: 12 }} bodyStyle={{ padding: 0 }}>
           {rows.length === 0 ? (
             <Empty action={<Btn size="sm" onClick={reset}>清空筛选</Btn>} />
           ) : (
             <Table
-              head={["规则编号", "规则名称", "适用场景", "分配模型", "分成比例", "结算周期", "生效日期", "状态", "最近更新", "操作"]}
-              widths={["9%", "20%", "11%", "13%", "15%", "7%", "8%", "6%", "9%", "6%"]}
+              head={["规则编号", "规则名称", "适用场景", "分配模型", "分成比例", "积分比例", "结算周期", "生效日期", "状态", "最近更新", "操作"]}
+              widths={["8%", "17%", "10%", "12%", "14%", "8%", "6%", "8%", "6%", "7%", "4%"]}
               rowKey={(i) => rows[i].id}
               onRowClick={(i) => setViewing(rows[i])}
               rows={rows.map((r) => [
@@ -173,6 +181,10 @@ export default function AllocationRulesPage() {
                 <span key="sc" style={{ fontSize: 12, color: C.sub }}>{r.scene}</span>,
                 <Tag key="m" tone={r.model === "按收益比例分配" ? C.primary : r.model === "按调用量阶梯分成" ? C.purple : C.warn}>{r.model}</Tag>,
                 <div key="r">{ratioCell(r)}</div>,
+                <div key="pt">
+                  <div style={{ fontSize: 12, fontWeight: 600, color: C.text }}>{r.pointsPerYuan}</div>
+                  <div style={{ fontSize: 10.5, color: C.faint, marginTop: 1 }}>积分 / 元</div>
+                </div>,
                 <span key="se" style={{ fontSize: 12, color: C.sub }}>{r.settleCycle}</span>,
                 <span key="d" style={{ fontSize: 12, color: C.sub, whiteSpace: "nowrap" }}>{r.effectiveAt}</span>,
                 <Tag key="st" tone={STATUS_TONE[r.status]}>{r.status}</Tag>,
@@ -220,6 +232,7 @@ export default function AllocationRulesPage() {
                 { label: "规则名称", value: viewing.name },
                 { label: "适用场景", value: viewing.scene },
                 { label: "分配模型", value: viewing.model },
+                { label: "积分转换比例", value: `1 元收益 = ${viewing.pointsPerYuan} 积分` },
                 { label: "结算周期", value: viewing.settleCycle },
                 { label: "生效日期", value: viewing.effectiveAt },
                 { label: "状态", value: <Tag tone={STATUS_TONE[viewing.status]}>{viewing.status}</Tag> },
@@ -229,6 +242,9 @@ export default function AllocationRulesPage() {
             />
             <div style={{ marginTop: 16, fontSize: 12, fontWeight: 600, color: C.sub, marginBottom: 8 }}>收益分配比例</div>
             {ratioCell(viewing)}
+            <div style={{ marginTop: 10, fontSize: 11.5, color: C.faint, lineHeight: 1.8 }}>
+              积分转换规则：每 1 元收益折算 {viewing.pointsPerYuan} 积分，交易收益按此比例转换为平台积分后参与分配与结算。
+            </div>
             {viewing.model === "按调用量阶梯分成" && (
               <div style={{ marginTop: 12, border: `1px solid ${C.border}`, borderRadius: 8, overflow: "hidden" }}>
                 <Table
@@ -252,7 +268,7 @@ export default function AllocationRulesPage() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title={editing ? "编辑分配规则" : "新增分配规则"}
-        desc="设置适用场景、分配模型与三方分成比例，三方合计需为 100%"
+        desc="设置适用场景、分配模型、三方分成比例与积分转换比例；三方合计需为 100%，编辑仅对后续交易生效"
         width={620}
         footer={
           <>
@@ -284,6 +300,9 @@ export default function AllocationRulesPage() {
           <Field label="运营方分成 (%)" required>
             <input type="number" min={0} max={100} style={inputStyle} value={fOperator} onChange={(e) => setFOperator(Number(e.target.value))} />
           </Field>
+          <Field label="积分转换比例（积分 / 元）" required hint="每 1 元收益折算的积分数量，默认 100">
+            <input type="number" min={1} style={inputStyle} value={fPoints} onChange={(e) => setFPoints(Number(e.target.value))} placeholder="100" />
+          </Field>
           <Field label="结算周期" required>
             <select style={inputStyle} value={fSettle} onChange={(e) => setFSettle(e.target.value as AllocRule["settleCycle"])}>
               {SETTLE_CYCLES.map((x) => <option key={x}>{x}</option>)}
@@ -292,9 +311,12 @@ export default function AllocationRulesPage() {
           <Field label="生效日期" required>
             <input type="date" style={inputStyle} value={fDate} onChange={(e) => setFDate(e.target.value)} />
           </Field>
-          <div style={{ display: "flex", alignItems: "center", paddingTop: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", paddingTop: 18, gridColumn: "span 2" }}>
             <span style={{ fontSize: 12, color: sum === 100 ? C.success : C.danger, fontWeight: 600 }}>
               三方合计 {sum}% {sum === 100 ? "✓" : "（需等于 100%）"}
+            </span>
+            <span style={{ fontSize: 11.5, color: C.faint, marginLeft: 12 }}>
+              积分换算：1 元收益 = {Number(fPoints) || 0} 积分
             </span>
           </div>
           <Field label="规则说明" span={2}>

@@ -327,6 +327,8 @@ export interface AllocRule {
   ownerShare: number;
   platformShare: number;
   operatorShare: number;
+  /** 积分转换比例：每 1 元收益折算的积分数量 */
+  pointsPerYuan: number;
   settleCycle: "月结" | "季结" | "实时结算";
   effectiveAt: string;
   status: "生效中" | "已作废";
@@ -336,12 +338,12 @@ export interface AllocRule {
 }
 
 export const ALLOC_RULES: AllocRule[] = [
-  { id: "RL-2026-01", name: "公共数据授权运营收益分配规则", scene: "公共数据授权运营", model: "按收益比例分配", ownerShare: 60, platformShare: 25, operatorShare: 15, settleCycle: "月结", effectiveAt: "2026-01-01", status: "生效中", updatedAt: "2026-11-10", updatedBy: "admin", desc: "适用于公共数据授权运营场景，供方 60% / 平台 25% / 运营方 15%。" },
-  { id: "RL-2026-02", name: "交通行业数据流通分配规则", scene: "行业数据流通", model: "按收益比例分配", ownerShare: 55, platformShare: 25, operatorShare: 20, settleCycle: "月结", effectiveAt: "2026-02-01", status: "生效中", updatedAt: "2026-10-28", updatedBy: "陈立", desc: "交通行业数据产品流通，向运营方倾斜 5%。" },
-  { id: "RL-2026-03", name: "普惠金融数据产品分配规则", scene: "普惠金融", model: "按收益比例分配", ownerShare: 50, platformShare: 30, operatorShare: 20, settleCycle: "季结", effectiveAt: "2026-03-01", status: "生效中", updatedAt: "2026-09-16", updatedBy: "李娜", desc: "面向金融机构风控产品，平台承担合规审核与安全审计成本。" },
-  { id: "RL-2026-04", name: "城市治理联合运营分配规则", scene: "城市治理", model: "按收益比例分配", ownerShare: 65, platformShare: 20, operatorShare: 15, settleCycle: "月结", effectiveAt: "2026-04-01", status: "生效中", updatedAt: "2026-11-02", updatedBy: "admin", desc: "城市治理联合运营场景，供方分成比例提高至 65%。" },
-  { id: "RL-2026-05", name: "按调用量阶梯分成规则", scene: "行业数据流通", model: "按调用量阶梯分成", ownerShare: 45, platformShare: 35, operatorShare: 20, settleCycle: "实时结算", effectiveAt: "2026-06-01", status: "生效中", updatedAt: "2026-10-20", updatedBy: "王强", desc: "月调用量 ≤1 万次按 50/30/20，1–10 万次按 45/35/20，>10 万次按 40/40/20。" },
-  { id: "RL-2026-06", name: "固定服务费分配规则", scene: "通用", model: "固定服务费分配", ownerShare: 20, platformShare: 60, operatorShare: 20, settleCycle: "月结", effectiveAt: "2025-12-01", status: "已作废", updatedAt: "2026-05-30", updatedBy: "admin", desc: "固定收取平台服务费，已于 2026-06-01 作废。" },
+  { id: "RL-2026-01", name: "公共数据授权运营收益分配规则", scene: "公共数据授权运营", model: "按收益比例分配", ownerShare: 60, platformShare: 25, operatorShare: 15, pointsPerYuan: 100, settleCycle: "月结", effectiveAt: "2026-01-01", status: "生效中", updatedAt: "2026-11-10", updatedBy: "admin", desc: "适用于公共数据授权运营场景，供方 60% / 平台 25% / 运营方 15%。" },
+  { id: "RL-2026-02", name: "交通行业数据流通分配规则", scene: "行业数据流通", model: "按收益比例分配", ownerShare: 55, platformShare: 25, operatorShare: 20, pointsPerYuan: 100, settleCycle: "月结", effectiveAt: "2026-02-01", status: "生效中", updatedAt: "2026-10-28", updatedBy: "陈立", desc: "交通行业数据产品流通，向运营方倾斜 5%。" },
+  { id: "RL-2026-03", name: "普惠金融数据产品分配规则", scene: "普惠金融", model: "按收益比例分配", ownerShare: 50, platformShare: 30, operatorShare: 20, pointsPerYuan: 120, settleCycle: "季结", effectiveAt: "2026-03-01", status: "生效中", updatedAt: "2026-09-16", updatedBy: "李娜", desc: "面向金融机构风控产品，平台承担合规审核与安全审计成本。" },
+  { id: "RL-2026-04", name: "城市治理联合运营分配规则", scene: "城市治理", model: "按收益比例分配", ownerShare: 65, platformShare: 20, operatorShare: 15, pointsPerYuan: 100, settleCycle: "月结", effectiveAt: "2026-04-01", status: "生效中", updatedAt: "2026-11-02", updatedBy: "admin", desc: "城市治理联合运营场景，供方分成比例提高至 65%。" },
+  { id: "RL-2026-05", name: "按调用量阶梯分成规则", scene: "行业数据流通", model: "按调用量阶梯分成", ownerShare: 45, platformShare: 35, operatorShare: 20, pointsPerYuan: 100, settleCycle: "实时结算", effectiveAt: "2026-06-01", status: "生效中", updatedAt: "2026-10-20", updatedBy: "王强", desc: "月调用量 ≤1 万次按 50/30/20，1–10 万次按 45/35/20，>10 万次按 40/40/20。" },
+  { id: "RL-2026-06", name: "固定服务费分配规则", scene: "通用", model: "固定服务费分配", ownerShare: 20, platformShare: 60, operatorShare: 20, pointsPerYuan: 80, settleCycle: "月结", effectiveAt: "2025-12-01", status: "已作废", updatedAt: "2026-05-30", updatedBy: "admin", desc: "固定收取平台服务费，已于 2026-06-01 作废。" },
 ];
 
 export const ALLOC_MODELS: AllocRule["model"][] = ["按收益比例分配", "按调用量阶梯分成", "固定服务费分配"];
@@ -703,3 +705,235 @@ export const TYPE_LABELS: Record<string, string> = {
 };
 
 export const QUALITY_NOTE = "质量评分综合完整性、准确性、一致性、时效性、唯一性与规范性六个维度计算。";
+
+// ================================================================ 资产画像扩展（2026-12-24）
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+function splitAmounts(total: number, n: number, seed: number): number[] {
+  if (n <= 0 || total <= 0) return [];
+  const ws = Array.from({ length: n }, (_, i) => 46 + ((seed * 7 + i * 53) % 60));
+  const sumW = ws.reduce((a, b) => a + b, 0);
+  const arr = ws.map((w) => round1((total * w) / sumW));
+  const diff = round1(total - arr.reduce((a, b) => a + b, 0));
+  arr[arr.length - 1] = round1(arr[arr.length - 1] + diff);
+  return arr;
+}
+
+function shiftDate(date: string, addDays: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return date;
+  d.setUTCDate(d.getUTCDate() + addDays);
+  return d.toISOString().slice(0, 10);
+}
+
+export interface AssetBasicExt {
+  reportNo: string;
+  source: string;
+  updateCycle: string;
+  rightMode: string;
+  rightType: string;
+  dataType: string;
+  structure: string;
+  dbKind: string;
+}
+
+export function basicExtOf(a: AssetItem): AssetBasicExt {
+  const seed = seedOf(a.id);
+  const cycles = ["每日 T+1", "每周更新", "每月更新", "实时（≤5 分钟）", "按需更新"];
+  return {
+    reportNo: `BG-${a.id}-${String((seed % 9000) + 1000)}`,
+    source: `${a.owner} · ${a.dept}业务系统`,
+    updateCycle: a.type === "API" ? "实时（≤5 分钟）" : cycles[seed % cycles.length],
+    rightMode: a.category === "公共数据" ? "政务数据登记确权" : a.category === "企业数据" ? "自主生产经营形成" : "个人授权采集",
+    rightType: a.share === "不予共享" ? "持有权 + 加工使用权（不对外共享）" : "持有权 + 加工使用权 + 产品经营权",
+    dataType: a.type === "库表" ? "结构化数据" : a.type === "API" ? "接口服务数据" : a.type === "文档" ? "文本数据" : a.type === "图片" ? "图像数据" : a.type === "音频" ? "音频数据" : a.type === "视频" ? "视频数据" : "非结构化文件",
+    structure: a.type === "库表" ? `${fieldsOf(a).length} 个字段 · 宽表结构化存储` : a.type === "API" ? "JSON 响应体 · RESTful 接口" : a.type === "文档" ? "纯文本 / Markdown · 文档切片" : "二进制对象 · 元数据索引",
+    dbKind: a.type === "库表" ? ["MySQL 8.0", "PostgreSQL 15", "达梦 DM8", "ClickHouse"][seed % 4] : a.type === "API" ? "REST API（FastAPI 网关）" : "MinIO 对象存储（S3 兼容）",
+  };
+}
+
+// ---------------------------------------------------------------- 调用记录
+export interface CallRecord {
+  id: string;
+  time: string;
+  caller: string;
+  method: string;
+  status: "成功" | "失败";
+  latency: number;
+  rows: number;
+  code: number;
+}
+
+export function callStatsOf(a: AssetItem) {
+  const seed = seedOf(a.id);
+  const total = a.calls;
+  if (total <= 0) {
+    return { total: 0, success: 0, fail: 0, rate: 100, records: [] as CallRecord[] };
+  }
+  const fail = Math.max(1, Math.round(total * 0.006 + (seed % 240)));
+  const success = Math.max(0, total - fail);
+  const rate = (success / total) * 100;
+  const callers = ["城市交通调度平台", "公交出行服务平台", "城市治理运行中心", "普惠金融风控平台", "文旅大数据平台", "市应急指挥系统", "第三方数据服务商", "科研分析平台"];
+  const failCodes = [429, 503, 500, 504];
+  const methods = a.type === "API" ? ["POST /open/api/v1/query", "GET /open/api/v1/stream"] : a.type === "库表" ? ["数据服务 API 查询", "JDBC 直连取数"] : a.type === "视频" || a.type === "音频" ? ["流媒体调阅", "对象存储文件下载"] : ["对象存储预签名下载", "文件批量导出"];
+  const records: CallRecord[] = Array.from({ length: 8 }, (_, i) => {
+    const isFail = i === 3 || (i === 6 && seed % 3 === 0);
+    return {
+      id: `CALL-${a.id.slice(-3)}-${String(i + 1).padStart(2, "0")}`,
+      time: `${shiftDate(a.updatedAt, -Math.floor(i / 2))} ${String(21 - i).padStart(2, "0")}:${String((seed + i * 7) % 60).padStart(2, "0")}`,
+      caller: callers[(seed + i * 3) % callers.length],
+      method: methods[(seed + i) % methods.length],
+      status: isFail ? "失败" : "成功",
+      latency: isFail ? 180 + ((seed + i * 17) % 320) : 36 + ((seed + i * 13) % 120),
+      rows: isFail ? 0 : 1 + ((seed + i * 29) % (a.type === "API" ? 80 : 1200)),
+      code: isFail ? failCodes[(seed + i) % failCodes.length] : 200,
+    };
+  });
+  return { total, success, fail, rate, records };
+}
+
+// ---------------------------------------------------------------- 收益计算
+export interface RevenueCalcRow {
+  id: string;
+  time: string;
+  product: string;
+  buyer: string;
+  basis: string;
+  revenue: number;
+  status: "已确认" | "已核算" | "待核算";
+}
+
+export interface RevenueCalcResult {
+  rows: RevenueCalcRow[];
+  summary: { deals: number; total: number; avg: number; max: number; confirmed: number; pending: number };
+}
+
+export function revenueCalcOf(a: AssetItem): RevenueCalcResult {
+  const seed = seedOf(a.id);
+  const n = a.dealCount;
+  if (n <= 0 || a.revenue <= 0) {
+    return { rows: [], summary: { deals: 0, total: 0, avg: 0, max: 0, confirmed: 0, pending: 0 } };
+  }
+  const amounts = splitAmounts(a.revenue, n, seed);
+  const buyers = ["市交通运输局调度中心", "城市出行科技有限公司", "普惠金融风控中心", "文旅运营服务商", "市应急指挥中心", "医疗科研协作平台", "城市治理运营中心", "第三方数据服务商"];
+  const rows: RevenueCalcRow[] = amounts.map((rev, i) => {
+    const units = 12 + ((seed + i * 31) % 160);
+    const basis = a.type === "API"
+      ? `接口调用 ${units} 万次 × 阶梯单价`
+      : a.type === "库表"
+        ? `数据订阅 ${1 + (i % 3)} 期 × 授权单价`
+        : `授权文件 ${units} 份 × 单份计费`;
+    const status: RevenueCalcRow["status"] = a.status === "审核中" ? "待核算" : i % 4 === 0 ? "已确认" : "已核算";
+    return {
+      id: `JS-${a.id.slice(-3)}-${String(i + 1).padStart(2, "0")}`,
+      time: `${shiftDate(a.updatedAt, -(i * ((seed % 3) + 1)))} ${String(9 + ((seed + i) % 10)).padStart(2, "0")}:${String((seed + i * 11) % 60).padStart(2, "0")}`,
+      product: i % 3 === 0 ? `${a.name}数据产品` : i % 3 === 1 ? `${a.name}标准数据服务` : `${a.name} API 调用服务`,
+      buyer: buyers[(seed + i * 5) % buyers.length],
+      basis,
+      revenue: rev,
+      status,
+    };
+  });
+  const total = round1(rows.reduce((s, r) => s + r.revenue, 0));
+  const confirmed = round1(rows.filter((r) => r.status === "已确认").reduce((s, r) => s + r.revenue, 0));
+  const pending = round1(rows.filter((r) => r.status === "待核算").reduce((s, r) => s + r.revenue, 0));
+  return {
+    rows,
+    summary: {
+      deals: n,
+      total,
+      avg: round1(total / n),
+      max: Math.max(...rows.map((r) => r.revenue)),
+      confirmed,
+      pending,
+    },
+  };
+}
+
+// ---------------------------------------------------------------- 收益分配结果
+export interface DistributionRow extends RevenueCalcRow {
+  owner: number;
+  platform: number;
+  operator: number;
+  distStatus: "已分配" | "待结算" | "待分配";
+}
+
+export function distributionOf(a: AssetItem) {
+  const calc = revenueCalcOf(a);
+  const active = ALLOC_RULES.filter((r) => r.status === "生效中");
+  const rule = a.scope === "公共" ? active[0] : active[1] || active[0];
+  const rows: DistributionRow[] = calc.rows.map((r, i) => {
+    const owner = round1((r.revenue * rule.ownerShare) / 100);
+    const platform = round1((r.revenue * rule.platformShare) / 100);
+    const operator = round1(r.revenue - owner - platform);
+    const distStatus: DistributionRow["distStatus"] = r.status === "待核算" ? "待分配" : i % 5 === 0 ? "待结算" : "已分配";
+    return { ...r, owner, platform, operator, distStatus };
+  });
+  const sum = (k: "revenue" | "owner" | "platform" | "operator") => round1(rows.reduce((s, r) => s + r[k], 0));
+  const total = sum("revenue");
+  return {
+    rule,
+    rows,
+    totals: {
+      deals: rows.length,
+      total,
+      owner: sum("owner"),
+      platform: sum("platform"),
+      operator: sum("operator"),
+      settled: round1(rows.filter((r) => r.distStatus === "已分配").reduce((s, r) => s + r.revenue, 0)),
+      pending: round1(rows.filter((r) => r.distStatus !== "已分配").reduce((s, r) => s + r.revenue, 0)),
+    },
+  };
+}
+
+// ---------------------------------------------------------------- 授权链路
+export interface AuthChainNode {
+  level: "独家授权" | "二级授权" | "三级授权";
+  holder: string;
+  scope: string;
+  cert: string;
+  term: string;
+  status: "生效中" | "待生效" | "已终止";
+}
+
+export interface AuthChainLog {
+  time: string;
+  level: string;
+  action: string;
+  from: string;
+  to: string;
+  cert: string;
+  status: string;
+}
+
+export function authorizationOf(a: AssetItem) {
+  const seed = seedOf(a.id);
+  const suffix = String(a.id.slice(-3));
+  const unique = `SQ-${suffix}-${String((seed % 900) + 100)}`;
+  const second = `EQ-${suffix}-${String(((seed * 3) % 900) + 100)}`;
+  const third = `TQ-${suffix}-${String(((seed * 7) % 900) + 100)}`;
+  const uniqueHolder = a.scope === "公共" ? "市大数据中心（授权运营主体）" : "零数科技（数据产品运营主体）";
+  const secondHolder = a.share === "不予共享" ? "—（不予共享，未再授权）" : a.scope === "公共" ? "行业服务商 / 授权运营方" : "行业应用服务商";
+  const thirdHolder = a.share === "不予共享" ? "—（不予共享，未再授权）" : a.status === "已发布" ? "数据需方（场景授权）" : "—（发布审核通过后开放）";
+  const uniqueStatus: AuthChainNode["status"] = a.status === "已下线" ? "已终止" : "生效中";
+  const secondStatus: AuthChainNode["status"] = a.share === "不予共享" || a.status === "已下线" ? "已终止" : a.status === "已发布" ? "生效中" : "待生效";
+  const thirdStatus: AuthChainNode["status"] = a.share === "不予共享" || a.status !== "已发布" ? "已终止" : "生效中";
+
+  const nodes: AuthChainNode[] = [
+    { level: "独家授权", holder: uniqueHolder, scope: a.scope === "公共" ? `${a.owner} → ${uniqueHolder} 独家授权运营` : `${a.owner} → ${uniqueHolder} 独家产品化经营`, cert: unique, term: `${a.registeredAt} ~ ${shiftDate(a.registeredAt, 1095)}`, status: uniqueStatus },
+    { level: "二级授权", holder: secondHolder, scope: a.share === "不予共享" ? "共享属性为不予共享，不开展二级授权" : `按「${a.share}」开展加工与数据产品开发`, cert: a.share === "不予共享" ? "—" : second, term: a.share === "不予共享" ? "—" : `${shiftDate(a.registeredAt, 20)} ~ ${shiftDate(a.registeredAt, 760)}`, status: secondStatus },
+    { level: "三级授权", holder: thirdHolder, scope: a.share === "不予共享" ? "不对外开放使用" : a.status === "已发布" ? "面向具体应用场景提供产品 / API 调用" : "发布审核通过后开放场景授权", cert: a.status === "已发布" && a.share !== "不予共享" ? third : "—", term: a.status === "已发布" && a.share !== "不予共享" ? `${shiftDate(a.registeredAt, 45)} ~ ${shiftDate(a.registeredAt, 730)}` : "—", status: thirdStatus },
+  ];
+
+  const logs: AuthChainLog[] = [
+    { time: a.registeredAt, level: "独家授权", action: "独家授权登记", from: a.owner, to: uniqueHolder, cert: unique, status: uniqueStatus },
+    a.share === "不予共享"
+      ? { time: a.updatedAt, level: "二级授权", action: "共享属性核定为不予共享，二级授权终止", from: uniqueHolder, to: "—", cert: "—", status: "已终止" }
+      : { time: shiftDate(a.registeredAt, 21), level: "二级授权", action: "二级授权审批通过", from: uniqueHolder, to: secondHolder, cert: second, status: secondStatus },
+    a.status === "已发布" && a.share !== "不予共享"
+      ? { time: shiftDate(a.registeredAt, 46), level: "三级授权", action: "场景授权开通", from: secondHolder, to: "数据需方（场景授权）", cert: third, status: "生效中" }
+      : { time: a.updatedAt, level: "三级授权", action: a.share === "不予共享" ? "共享属性限制，未开放场景授权" : "待发布审核通过后开放三级授权", from: secondHolder, to: "—", cert: "—", status: "待生效" },
+    { time: a.updatedAt, level: "授权校验", action: a.status === "已下线" ? "资产下线，授权链路终止" : "授权链路合规巡检通过", from: "平台审计引擎", to: a.owner, cert: "—", status: a.status === "已下线" ? "已终止" : "生效中" },
+  ];
+  return { nodes, logs };
+}

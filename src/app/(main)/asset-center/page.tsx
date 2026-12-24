@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {
   Database, Scale, ChartBar, Wallet, Boxes, ArrowRight, Layers, Link2,
-  BadgeDollarSign, FolderTree, CircleCheck,
+  BadgeDollarSign, FolderTree, CircleCheck, Gauge,
 } from "lucide-react";
 import { C, Panel, Metric, Columns, BarList, Tag } from "@/components/production/ui";
 import { PageHead } from "@/components/asset-center/common";
@@ -40,6 +40,13 @@ const SECTIONS = [
       { label: "数据排行运营分析", href: "/asset-center/ranking", desc: "不同主题间的数据排行" },
       { label: "我的需求", href: "/asset-center/demands", desc: "需方需求列表与审批进度" },
       { label: "需求审批", href: "/asset-center/demand-approval", desc: "供方审批 · 目录业务 / 技术视图" },
+    ],
+  },
+  {
+    title: "数据资产驾驶舱", color: "#0f766e", icon: Gauge,
+    desc: "资产大屏 · 资源占比 · 行业分布 · 交易与授权趋势",
+    links: [
+      { label: "数据资产驾驶舱", href: "/asset-center/cockpit", desc: "暗色大屏 · 汇总指标 / 趋势图表 / 交易指标变化表" },
     ],
   },
   {

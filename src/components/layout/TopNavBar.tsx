@@ -256,6 +256,14 @@ const TOP_MENUS = [
         ],
       },
       {
+        label: "数据资产驾驶舱",
+        desc: "资产大屏 · 资源占比 · 交易趋势 · 授权趋势",
+        icon: Gauge,
+        children: [
+          { label: "数据资产驾驶舱", href: "/asset-center/cockpit", badge: "大屏", color: "#0891b2" },
+        ],
+      },
+      {
         label: "数据资产账户",
         desc: "公共数据账户 · 我的资产账户 · 资产目录查询 · 资产目录展示和统计",
         icon: Wallet,
